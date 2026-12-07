@@ -5,10 +5,14 @@
 # worker) and the per-box NCCL/gloo interface pins are added by run.sh from cluster.env — never put them here.
 
 server:
-  image: myllmbox/qwen4-35b-a3b-cluster-vllm:v1  # pinned public tag (digest in README) = vLLM main f247de72b (vllm/vllm-openai:qwen4)
+  image: myllmbox/qwen4-35b-a3b-cluster-vllm:v1.1  # pinned public tag (digest in README) = vLLM main f247de72b (vllm/vllm-openai:qwen4)
   cpuset: "5-9,15-19"                           # the GB10's 10 fast Cortex-X925 cores
-  model: RadixArk/Qwen4-35B-A3B-NVFP4           # HF repo — downloaded into ./models on first run (~47G), synced to the worker:
-                                                # NVFP4 experts, FP8 n-gram table, the rest bf16 — served as shipped
+  model: benthecarman/Qwen4-35B-A3B-uncensored-NVFP4   # HF repo — downloaded into ./models on first run (~47G), synced to
+                                                # the worker: RadixArk's NVFP4 with benthecarman's uncensoring merged into 100
+                                                # attention tensors — same speed, answers what the original refuses. Pick ONE:
+  # model: RadixArk/Qwen4-35B-A3B-NVFP4         # the original (~47G): NVFP4 experts, FP8 n-gram table, the rest bf16
+  # model: Qwen/Qwen4-35B-A3B-FP8               # Qwen's own FP8 weights (~60G), same image and settings — but 13 GB more
+                                                # weights = a smaller KV pool (gpu-memory-utilization below sets the share)
   drafter: RadixArk/Qwen4-35B-A3B-Dflash2       # the DFlash2 block drafter (~0.8G), downloaded next to it
   port: 8000                                    # OpenAI API on the head box
   host: 0.0.0.0                                 # the API on the LAN (box IP:port); 127.0.0.1 = this box only
